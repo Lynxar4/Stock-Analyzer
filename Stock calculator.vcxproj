@@ -144,7 +144,14 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="finnhub.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="scoring.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="finnhub.h" />
+    <ClInclude Include="scoring.h" />
+    <ClInclude Include="stock.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
