@@ -7,6 +7,7 @@
 #include <limits>
 #include <cmath>
 #include <fstream>
+#include <filesystem>
 #include "watchlist.h"
 
 constexpr bool debug{ false };
@@ -83,8 +84,27 @@ void printScores(const std::vector<StockScore>& scores)
 	}
 }
 
+int getValidChoice()
+{
+	int num{};
+	while (true)
+	{
+		std::cin >> num;
+		if (!std::cin)
+		{
+			std::cout << "That was not a valid input.\n";
+			std::cin.clear();
+			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+			continue;
+		}
+		std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); // Clear extraneous input in the stream
+		return num;
+	}
+}
+
 void manualStockLoop(Watchlist& watchlist, const std::string& apiKey)
 {
+	std::cout << "Enter stock symbols, -1 to rank them.\n";
 	while (true)
 	{
 		std::string symbol{ getSymbol() };
@@ -116,22 +136,23 @@ void insertStocksFromFile(Watchlist& watchlist, const std::string& apiKey)
 	std::cout << '\n';
 }
 
-int getValidChoice()
+void saveFile(const Watchlist& watchlist)
 {
-	int num{};
-	while (true)
+	std::cout << "Enter the name of the file: ";
+	std::string fileName{};
+	std::getline(std::cin >> std::ws, fileName);
+	std::ofstream file{fileName + ".txt" };
+	if (!file)
 	{
-		std::cin >> num;
-		if (!std::cin)
-		{
-			std::cout << "That was not a valid input.\n";
-			std::cin.clear();
-			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-			continue;
-		}
-		std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); // Clear extraneous input in the stream
-		return num;
+		std::cerr << "The file could not be opened for writing.\n";
+		return;
 	}
+	for (const auto& stock : watchlist.getStocks())
+	{
+		file << stock.symbol << " ";
+	}
+	std::string path{ std::filesystem::absolute(fileName).string() };
+	std::cout << "File saved successfully to " << path << '\n';
 }
 
 int main()
@@ -153,7 +174,7 @@ int main()
 	case 1:
 		manualStockLoop(watchlist, *apiKey);
 		break;
-	case 2:
+	case 2:  
 		insertStocksFromFile(watchlist, *apiKey);
 		break;
 	default:
@@ -174,6 +195,14 @@ int main()
 
 	std::vector<StockScore> scores{ watchlist.getRanking() };
 	printScores(scores);
+
+	if (choice == 1)
+	{
+		std::cout << "Do you want to save your list to a file?\n1. Yes\n2. No\n";
+		int num{ getValidChoice() };
+		if (num == 1)
+			saveFile(watchlist);
+	}
 
 	return 0;
 }
