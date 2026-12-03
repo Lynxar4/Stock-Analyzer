@@ -147,11 +147,13 @@
     <ClCompile Include="finnhub.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="scoring.cpp" />
+    <ClCompile Include="watchlist.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="finnhub.h" />
     <ClInclude Include="scoring.h" />
     <ClInclude Include="stock.h" />
+    <ClInclude Include="watchlist.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -1,18 +1,13 @@
 #define _CRT_SECURE_NO_WARNINGS
 #include <iostream>
 #include <string>
-#include <string_view>
 #include <vector>
 #include <cstdlib>
-#include <algorithm>
-#include <cctype>
 #include <optional>
 #include <limits>
 #include <cmath>
 #include <fstream>
-#include "scoring.h"
-#include "stock.h"
-#include "finnhub.h"
+#include "watchlist.h"
 
 constexpr bool debug{ false };
 
@@ -34,20 +29,12 @@ void printStock(const Stock& s)
 	std::cout << '\n';
 }
 
-std::string toUpper(std::string_view string)
-{
-	std::string result{ string };
-	std::transform(result.begin(), result.end(), result.begin(),
-		[](unsigned char c) {return std::toupper(c); });
-	return result;
-}
-
 std::string getSymbol()
 {
 	std::cout << "Enter a stock symbol: ";
 	std::string symbol{};
 	std::getline(std::cin >> std::ws, symbol);
-	return toUpper(symbol);
+	return symbol;
 }
 
 std::optional<std::string> getApiKey()
@@ -96,79 +83,20 @@ void printScores(const std::vector<StockScore>& scores)
 	}
 }
 
-bool isDuplicate(const std::vector<Stock>& stocks, std::string_view symbol)
-{
-	return std::any_of(stocks.begin(), stocks.end(),
-		[symbol](const Stock& s)
-		{
-			return s.symbol == symbol;
-		});
-}
-
-void displayRanking(const std::vector<Stock>& stocks)
-{
-	std::cout << '\n';
-	for (const auto& e : stocks)
-	{
-		printStock(e);
-	}
-	std::cout << '\n';
-	std::vector<StockScore> scores{};
-	for (const auto& s : stocks)
-	{
-		const double gScore{ scoring::growthScore(s, stocks) };
-		const double pScore{ scoring::profitabilityScore(s, stocks) };
-		const double vScore{ scoring::valuationScore(s, stocks) };
-		const double finalScore{ scoring::getTotalScore(gScore, pScore, vScore) };
-
-		const double zGrowthAverage{ scoring::zScoreGrowthAverage(s, stocks) };
-		const double zProfitabilityAverage{ scoring::zScoreProfitabilityAverage(s, stocks) };
-		const double zValuationAverage{ scoring::zScoreValuationAverage(s, stocks) };
-		const double finalZScore{ scoring::getfinalZScore(zGrowthAverage, zProfitabilityAverage, zValuationAverage) };
-
-		scores.push_back({ s.symbol, gScore, pScore, vScore, finalScore, finalZScore });
-	}
-
-	auto it = std::partition(scores.begin(), scores.end(),
-		[](const StockScore& score)
-		{
-			return !std::isnan(score.finalScore);
-		}
-	);
-
-	std::sort(scores.begin(), it,
-		[](const StockScore& a, const StockScore& b)
-		{
-			return a.finalScore > b.finalScore;
-		});
-
-	printScores(scores);
-}
-
-void manualStockLoop(std::vector<Stock>& stocks, const std::string& apiKey)
+void manualStockLoop(Watchlist& watchlist, const std::string& apiKey)
 {
 	while (true)
 	{
 		std::string symbol{ getSymbol() };
-		if (isDuplicate(stocks, symbol))
-		{
-			std::cout << "You already entered this stock.\n\n";
-			continue;
-		}
 		if (symbol == "-1")
 		{
 			break;
 		}
-		std::optional<Stock> stock{ getStock(symbol, apiKey) };
-		if (!stock)
-		{
-			continue;
-		}
-		stocks.push_back(*stock);
+		watchlist.addStock(symbol, apiKey);
 	}
 }
 
-void insertStocksFromFile(std::vector<Stock>& stocks, const std::string& apiKey)
+void insertStocksFromFile(Watchlist& watchlist, const std::string& apiKey)
 {
 	std::cout << "Type the file name: ";
 	std::string input{};
@@ -183,18 +111,7 @@ void insertStocksFromFile(std::vector<Stock>& stocks, const std::string& apiKey)
 	std::string strInput{};
 	while (inf >> strInput)
 	{
-		strInput = toUpper(strInput);
-		if (isDuplicate(stocks, strInput))
-		{
-			std::cout << "Skipping duplicate: " << strInput << '\n';
-			continue;
-		}
-		std::optional<Stock> stock{ getStock(strInput, apiKey) };
-		if (!stock)
-		{
-			continue;
-		}
-		stocks.push_back(*stock);
+		watchlist.addStock(strInput, apiKey);
 	}
 	std::cout << '\n';
 }
@@ -219,9 +136,9 @@ int getValidChoice()
 
 int main()
 {
-	std::vector<Stock> stocks{};																																																
+	Watchlist watchlist{};
 
-	auto apiKey{ getApiKey() };
+	std::optional<std::string> apiKey{ getApiKey() };
 	if (!apiKey)
 	{
 		return 1;
@@ -234,23 +151,29 @@ int main()
 	switch (choice)
 	{
 	case 1:
-		manualStockLoop(stocks, *apiKey);
+		manualStockLoop(watchlist, *apiKey);
 		break;
 	case 2:
-		insertStocksFromFile(stocks, *apiKey);
+		insertStocksFromFile(watchlist, *apiKey);
 		break;
 	default:
 		std::cout << "That was not a valid choice.\n";
 		return 1;
 	}
 
-	if (stocks.empty())
+	if (watchlist.empty())
 	{
 		std::cout << "You didn't enter any stocks. Ending program now.\n";
 		return 0;
 	}
 
-	displayRanking(stocks);
+	for (const auto& stock : watchlist.getStocks())
+	{
+		printStock(stock);
+	}
+
+	std::vector<StockScore> scores{ watchlist.getRanking() };
+	printScores(scores);
 
 	return 0;
 }

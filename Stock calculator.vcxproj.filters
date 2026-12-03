@@ -24,6 +24,9 @@
     <ClCompile Include="scoring.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="watchlist.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stock.h">
@@ -33,6 +36,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="scoring.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="watchlist.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
