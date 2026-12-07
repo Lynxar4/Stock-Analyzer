@@ -8,9 +8,9 @@ namespace
 	constexpr double profitabilityWeight{ 0.3 };
 	constexpr double valuationWeight{ 0.3 };
 
-	constexpr int growthMinimumMetrics{ 2 };
+	constexpr int growthMinimumMetrics{ 1 };
 	constexpr int protfitabilityMinimumMetrics{ 3 };
-	constexpr int valuationMinimumMetrics{ 2 };
+	constexpr int valuationMinimumMetrics{ 1 };
 
 	constexpr bool isValidWeights()
 	{

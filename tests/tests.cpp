@@ -48,75 +48,80 @@ void isNan(std::string_view test, const Stock& stock, const std::vector<Stock>& 
 
 int main()
 {
+	Stock G1{ .symbol = "A", .revenueGrowth3Y = 10, .epsGrowth3Y = 10};
+	Stock G2{ .symbol = "B", .revenueGrowth3Y = 20, .epsGrowth3Y = 20};
+	Stock G3{ .symbol = "C", .revenueGrowth3Y = 30, .epsGrowth3Y = 30};
+	Stock G4{ .symbol = "D", .revenueGrowth3Y = 30, .epsGrowth3Y = 30 };
+	Stock G5{ .symbol = "E", .revenueGrowth3Y = 50 };
+	Stock G6{ .symbol = "F" }; // nan stock
+	std::vector<Stock> growthStocks{ G1, G2, G3, G4};
+	std::vector<Stock> growthStocksWithNAN{ G1, G2, G3, G4, G5, G6};
 
-	Stock stock1{ .symbol = "GA", .revenueGrowth3Y = 10, .epsGrowth3Y = 10};
-	Stock stock2{ .symbol = "GB", .revenueGrowth3Y = 20, .epsGrowth3Y = 20};
-	Stock stock3{ .symbol = "GC", .revenueGrowth3Y = 30, .epsGrowth3Y = 30};
-	Stock stock4{ .symbol = "GD", .revenueGrowth3Y = 30, .epsGrowth3Y = 30 };
-	Stock stock5{ .symbol = "GE", .revenueGrowth3Y = 50 };
-	std::vector<Stock> stocks{ stock1, stock2, stock3, stock4};
-	std::vector<Stock> stocksWithNAN{ stock1, stock2, stock3, stock4, stock5 };
+	testFunction("growth", 0, G1, growthStocks, &scoring::growthScore);
+	testFunction("growth", 100.0 / 3.0, G2, growthStocks, &scoring::growthScore);
+	testFunction("growth (tie)", 200.0 / 3.0, G3, growthStocks, &scoring::growthScore);
+	testFunction("growth (tie)", 200.0 / 3.0, G4, growthStocks, &scoring::growthScore);
 
-	testFunction("growth", 0, stock1, stocks, &scoring::growthScore);
-	testFunction("growth", 100.0 / 3.0, stock2, stocks, &scoring::growthScore);
-	testFunction("growth (tie)", 200.0 / 3.0, stock3, stocks, &scoring::growthScore);
-	testFunction("growth (tie)", 200.0 / 3.0, stock4, stocks, &scoring::growthScore);
-
-	testFunction("growth with nan stock", 0, stock1, stocksWithNAN, &scoring::growthScore);
-	testFunction("growth with nan stock", (100.0 / 4.0 + 100.0 / 3.0) / 2, stock2, stocksWithNAN, &scoring::growthScore);
-	testFunction("growth with nan stock", (200.0 / 4.0 + 200.0 / 3.0) / 2, stock3, stocksWithNAN, &scoring::growthScore);
-	testFunction("growth with nan stock", (200.0 / 4.0 + 200.0 / 3.0) / 2, stock4, stocksWithNAN, &scoring::growthScore);
-	isNan("growth missing 1 metric", stock5, stocksWithNAN, &scoring::growthScore);
-
-	std::cout << '\n';
-
-	Stock stock6{ .symbol = "PA", .grossMarginTTM = 10, .operatingMarginTTM = 10, .roeTTM = 10, .roicTTM = 10 };
-	Stock stock7{ .symbol = "PB", .grossMarginTTM = 20, .operatingMarginTTM = 20, .roeTTM = 20, .roicTTM = 20 };
-	Stock stock8{ .symbol = "PC", .grossMarginTTM = 30, .operatingMarginTTM = 30, .roeTTM = 30, .roicTTM = 30 };
-	Stock stock9{ .symbol = "PD", .grossMarginTTM = 40, .operatingMarginTTM = 40, .roeTTM = 40};
-	Stock stock10{ .symbol = "PE", .grossMarginTTM = 50, .operatingMarginTTM = 50};
-	std::vector<Stock> profitabilityStocks{ stock6, stock7, stock8 };
-	std::vector<Stock> profitabilityStocksWithNAN{ stock6, stock7, stock8, stock9, stock10 };
-
-	testFunction("profitability", 0, stock6, profitabilityStocks, &scoring::profitabilityScore);
-	testFunction("profitability", 100.0 / 2.0, stock7, profitabilityStocks, &scoring::profitabilityScore);
-	testFunction("profitability", 200.0 / 2.0, stock8, profitabilityStocks, &scoring::profitabilityScore);
-
-	testFunction("profitability with nan stock", (300.0 / 4.0 + 300.0 / 4.0 + 300.0 / 3.0) / 3, stock9, profitabilityStocksWithNAN, &scoring::profitabilityScore);
-	isNan("profitability missing 2 metrics", stock10, profitabilityStocksWithNAN, &scoring::profitabilityScore);
-
-	Stock stock11{ .symbol = "PF", .grossMarginTTM = 10, .operatingMarginTTM = 10, .roeTTM = 10, .roicTTM = 100 };
-	Stock stock12{ .symbol = "PG", .grossMarginTTM = 10, .operatingMarginTTM = 10, .roeTTM = 100, .roicTTM = 10 };
-	Stock stock13{ .symbol = "PH", .grossMarginTTM = 10, .operatingMarginTTM = 100, .roeTTM = 10, .roicTTM = 10 };
-	Stock stock14{ .symbol = "PI", .grossMarginTTM = 100, .operatingMarginTTM = 10, .roeTTM = 10, .roicTTM = 10 };
-	std::vector<Stock> asymmetricStocks{ stock11, stock12, stock13, stock14 };
+	testFunction("growth with nan stock", 0, G1, growthStocksWithNAN, &scoring::growthScore);
+	testFunction("growth with nan stock", (100.0 / 4.0 + 100.0 / 3.0) / 2, G2, growthStocksWithNAN, &scoring::growthScore);
+	testFunction("growth with nan stock", (200.0 / 4.0 + 200.0 / 3.0) / 2, G3, growthStocksWithNAN, &scoring::growthScore);
+	testFunction("growth missing 1 metric", 100.0, G5, growthStocksWithNAN, &scoring::growthScore);
+	isNan("nan stock", G6, growthStocksWithNAN, &scoring::growthScore);
 
 	std::cout << '\n';
 
-	testFunction("profitability asymmetric", 100.0 / 4.0, stock11, asymmetricStocks, &scoring::profitabilityScore);
-	testFunction("profitability asymmetric", 100.0 / 4.0, stock12, asymmetricStocks, &scoring::profitabilityScore);
-	testFunction("profitability asymmetric", 100.0 / 4.0, stock13, asymmetricStocks, &scoring::profitabilityScore);
-	testFunction("profitability asymmetric", 100.0 / 4.0, stock14, asymmetricStocks, &scoring::profitabilityScore);
+	Stock P1{ .symbol = "A", .grossMarginTTM = 10, .operatingMarginTTM = 10, .roeTTM = 10, .roicTTM = 10 };
+	Stock P2{ .symbol = "B", .grossMarginTTM = 20, .operatingMarginTTM = 20, .roeTTM = 20, .roicTTM = 20 };
+	Stock P3{ .symbol = "C", .grossMarginTTM = 30, .operatingMarginTTM = 30, .roeTTM = 30, .roicTTM = 30 };
+	Stock P4{ .symbol = "D", .grossMarginTTM = 40, .operatingMarginTTM = 40, .roeTTM = 40};
+	Stock P5{ .symbol = "E", .grossMarginTTM = 50, .operatingMarginTTM = 50}; // nan stock
+	std::vector<Stock> profitabilityStocks{ P1, P2, P3 };
+	std::vector<Stock> profitabilityStocksWithNAN{ P1, P2, P3, P4, P5 };
 
-	std::cout << '\n';
+	testFunction("profitability", 0, P1, profitabilityStocks, &scoring::profitabilityScore);
+	testFunction("profitability", 100.0 / 2.0, P2, profitabilityStocks, &scoring::profitabilityScore);
+	testFunction("profitability", 200.0 / 2.0, P3, profitabilityStocks, &scoring::profitabilityScore);
 
-	Stock stock15{ .symbol = "VA", .peTTM = 10, .pegTTM = 10 };
-	Stock stock16{ .symbol = "VB", .peTTM = 20, .pegTTM = 20 };
-	Stock stock17{ .symbol = "VC", .peTTM = 30, .pegTTM = 30 };
-	Stock stock18{ .symbol = "VD", .peTTM = 10, .pegTTM = 30 };
-	Stock stock19{ .symbol = "VE", .peTTM = 30, .pegTTM = 10 };
-	Stock stock20{ .symbol = "VF", .peTTM = 30 };
-	std::vector<Stock> valuationStocks{ stock15, stock16, stock17 };
-	std::vector<Stock> asymmetricStocksVAL{ stock18, stock19 };
-	std::vector<Stock> valuationStocksWithNAN{ stock15, stock16, stock20 };
+	testFunction("profitability with nan stock", (100.0 / 4.0 + 100.0 / 4.0 + 100.0 / 3.0 + 100.0 / 2.0) / 4, P2, profitabilityStocksWithNAN, &scoring::profitabilityScore);
+	testFunction("profitability with nan stock", (200.0 / 4.0 + 200.0 / 4.0 + 200 / 3.0 + 200 / 2.0) / 4, P3, profitabilityStocksWithNAN, &scoring::profitabilityScore);
+	testFunction("profitability missing 1 metric", (300.0 / 4.0 + 300.0 / 4.0 + 300.0 / 3.0) / 3, P4, profitabilityStocksWithNAN, &scoring::profitabilityScore);
+	isNan("nan stock", P5, profitabilityStocksWithNAN, &scoring::profitabilityScore);
 
-	testFunction("valuation", 200.0 / 2.0, stock15, valuationStocks, &scoring::valuationScore);
-	testFunction("valuation", 100.0 / 2.0, stock16, valuationStocks, &scoring::valuationScore);
-	testFunction("valuation", 0, stock17, valuationStocks, &scoring::valuationScore);
-	testFunction("valuation asymmetric", 50, stock18, asymmetricStocksVAL, &scoring::valuationScore);
-	testFunction("valuation asymmetric", 50, stock19, asymmetricStocksVAL, &scoring::valuationScore);
-	isNan("valuation missing 1 metric", stock20, valuationStocksWithNAN, &scoring::valuationScore);
+	Stock P6{ .symbol = "F", .grossMarginTTM = 10, .operatingMarginTTM = 10, .roeTTM = 10, .roicTTM = 20 };
+	Stock P7{ .symbol = "G", .grossMarginTTM = 10, .operatingMarginTTM = 10, .roeTTM = 20, .roicTTM = 10 };
+	Stock P8{ .symbol = "H", .grossMarginTTM = 10, .operatingMarginTTM = 20, .roeTTM = 10, .roicTTM = 10 };
+	Stock P9{ .symbol = "I", .grossMarginTTM = 20, .operatingMarginTTM = 10, .roeTTM = 10, .roicTTM = 10 };
+	std::vector<Stock> asymmetricStocks{ P6, P7, P8, P9 };
 
+	// I got 100.0 / 4.0 by doing (300 / 3.0 + 0 + 0 + 0) / 4 
+	testFunction("profitability asymmetric", 100.0 / 4.0, P6, asymmetricStocks, &scoring::profitabilityScore);
+	testFunction("profitability asymmetric", 100.0 / 4.0, P7, asymmetricStocks, &scoring::profitabilityScore);
+	testFunction("profitability asymmetric", 100.0 / 4.0, P8, asymmetricStocks, &scoring::profitabilityScore);
+	testFunction("profitability asymmetric", 100.0 / 4.0, P9, asymmetricStocks, &scoring::profitabilityScore);
+
+	std::cout << '\n'; // For valuation a lower metric is better
+	
+	Stock V1{ .symbol = "VA", .peTTM = 10, .pegTTM = 10 };
+	Stock V2{ .symbol = "VB", .peTTM = 20, .pegTTM = 20 };
+	Stock V3{ .symbol = "VC", .peTTM = 30, .pegTTM = 30 };
+	Stock V4{ .symbol = "VD", .peTTM = 10, .pegTTM = 30 };
+	Stock V5{ .symbol = "VE", .peTTM = 30, .pegTTM = 10 };
+	Stock V6{ .symbol = "VF", .peTTM = 30 };
+	Stock V7{ .symbol = "VG" }; // nan stock
+	std::vector<Stock> valuationStocks{ V1, V2, V3 };
+	std::vector<Stock> asymmetricStocksVAL{ V4, V5 };
+	std::vector<Stock> valuationStocksWithNAN{V1, V2, V3, V4, V5, V6, V7};
+
+	testFunction("valuation", 200.0 / 2.0, V1, valuationStocks, &scoring::valuationScore);
+	testFunction("valuation", 100.0 / 2.0, V2, valuationStocks, &scoring::valuationScore);
+	testFunction("valuation", 0, V3, valuationStocks, &scoring::valuationScore);
+
+	testFunction("valuation asymmetric", 50, V4, asymmetricStocksVAL, &scoring::valuationScore);
+	testFunction("valuation asymmetric", 50, V5, asymmetricStocksVAL, &scoring::valuationScore);
+
+	testFunction("valuation with nan stock", 400.0 / 10, V4, valuationStocksWithNAN, &scoring::valuationScore);
+	testFunction("valuation missing 1 metric", 0, V6, valuationStocksWithNAN, &scoring::valuationScore);
+	isNan("nan stock", V7, valuationStocksWithNAN, &scoring::valuationScore);
 
 	return 0;
 }
