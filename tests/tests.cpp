@@ -48,12 +48,12 @@ void isNan(std::string_view test, const Stock& stock, const std::vector<Stock>& 
 
 int main()
 {
-	Stock G1{ .symbol = "A", .revenueGrowth3Y = 10, .epsGrowth3Y = 10};
-	Stock G2{ .symbol = "B", .revenueGrowth3Y = 20, .epsGrowth3Y = 20};
-	Stock G3{ .symbol = "C", .revenueGrowth3Y = 30, .epsGrowth3Y = 30};
-	Stock G4{ .symbol = "D", .revenueGrowth3Y = 30, .epsGrowth3Y = 30 };
-	Stock G5{ .symbol = "E", .revenueGrowth3Y = 50 };
-	Stock G6{ .symbol = "F" }; // nan stock
+	Stock G1{ .symbol = "G1", .revenueGrowth3Y = 10, .epsGrowth3Y = 10};
+	Stock G2{ .symbol = "G2", .revenueGrowth3Y = 20, .epsGrowth3Y = 20};
+	Stock G3{ .symbol = "G3", .revenueGrowth3Y = 30, .epsGrowth3Y = 30};
+	Stock G4{ .symbol = "G4", .revenueGrowth3Y = 30, .epsGrowth3Y = 30 };
+	Stock G5{ .symbol = "G5", .revenueGrowth3Y = 50 };
+	Stock G6{ .symbol = "G6" }; // nan stock
 	std::vector<Stock> growthStocks{ G1, G2, G3, G4};
 	std::vector<Stock> growthStocksWithNAN{ G1, G2, G3, G4, G5, G6};
 
@@ -70,11 +70,11 @@ int main()
 
 	std::cout << '\n';
 
-	Stock P1{ .symbol = "A", .grossMarginTTM = 10, .operatingMarginTTM = 10, .roeTTM = 10, .roicTTM = 10 };
-	Stock P2{ .symbol = "B", .grossMarginTTM = 20, .operatingMarginTTM = 20, .roeTTM = 20, .roicTTM = 20 };
-	Stock P3{ .symbol = "C", .grossMarginTTM = 30, .operatingMarginTTM = 30, .roeTTM = 30, .roicTTM = 30 };
-	Stock P4{ .symbol = "D", .grossMarginTTM = 40, .operatingMarginTTM = 40, .roeTTM = 40};
-	Stock P5{ .symbol = "E", .grossMarginTTM = 50, .operatingMarginTTM = 50}; // nan stock
+	Stock P1{ .symbol = "P1", .grossMarginTTM = 10, .operatingMarginTTM = 10, .roeTTM = 10, .roicTTM = 10 };
+	Stock P2{ .symbol = "P2", .grossMarginTTM = 20, .operatingMarginTTM = 20, .roeTTM = 20, .roicTTM = 20 };
+	Stock P3{ .symbol = "P3", .grossMarginTTM = 30, .operatingMarginTTM = 30, .roeTTM = 30, .roicTTM = 30 };
+	Stock P4{ .symbol = "P4", .grossMarginTTM = 40, .operatingMarginTTM = 40, .roeTTM = 40};
+	Stock P5{ .symbol = "P5", .grossMarginTTM = 50, .operatingMarginTTM = 50}; // nan stock
 	std::vector<Stock> profitabilityStocks{ P1, P2, P3 };
 	std::vector<Stock> profitabilityStocksWithNAN{ P1, P2, P3, P4, P5 };
 
@@ -87,10 +87,10 @@ int main()
 	testFunction("profitability missing 1 metric", (300.0 / 4.0 + 300.0 / 4.0 + 300.0 / 3.0) / 3, P4, profitabilityStocksWithNAN, &scoring::profitabilityScore);
 	isNan("nan stock", P5, profitabilityStocksWithNAN, &scoring::profitabilityScore);
 
-	Stock P6{ .symbol = "F", .grossMarginTTM = 10, .operatingMarginTTM = 10, .roeTTM = 10, .roicTTM = 20 };
-	Stock P7{ .symbol = "G", .grossMarginTTM = 10, .operatingMarginTTM = 10, .roeTTM = 20, .roicTTM = 10 };
-	Stock P8{ .symbol = "H", .grossMarginTTM = 10, .operatingMarginTTM = 20, .roeTTM = 10, .roicTTM = 10 };
-	Stock P9{ .symbol = "I", .grossMarginTTM = 20, .operatingMarginTTM = 10, .roeTTM = 10, .roicTTM = 10 };
+	Stock P6{ .symbol = "P6", .grossMarginTTM = 10, .operatingMarginTTM = 10, .roeTTM = 10, .roicTTM = 20 };
+	Stock P7{ .symbol = "P7", .grossMarginTTM = 10, .operatingMarginTTM = 10, .roeTTM = 20, .roicTTM = 10 };
+	Stock P8{ .symbol = "P8", .grossMarginTTM = 10, .operatingMarginTTM = 20, .roeTTM = 10, .roicTTM = 10 };
+	Stock P9{ .symbol = "P9", .grossMarginTTM = 20, .operatingMarginTTM = 10, .roeTTM = 10, .roicTTM = 10 };
 	std::vector<Stock> asymmetricStocks{ P6, P7, P8, P9 };
 
 	// I got 100.0 / 4.0 by doing (300 / 3.0 + 0 + 0 + 0) / 4 
@@ -101,13 +101,13 @@ int main()
 
 	std::cout << '\n'; // For valuation a lower metric is better
 	
-	Stock V1{ .symbol = "VA", .peTTM = 10, .pegTTM = 10 };
-	Stock V2{ .symbol = "VB", .peTTM = 20, .pegTTM = 20 };
-	Stock V3{ .symbol = "VC", .peTTM = 30, .pegTTM = 30 };
-	Stock V4{ .symbol = "VD", .peTTM = 10, .pegTTM = 30 };
-	Stock V5{ .symbol = "VE", .peTTM = 30, .pegTTM = 10 };
-	Stock V6{ .symbol = "VF", .peTTM = 30 };
-	Stock V7{ .symbol = "VG" }; // nan stock
+	Stock V1{ .symbol = "V1", .peTTM = 10, .pegTTM = 10 };
+	Stock V2{ .symbol = "V2", .peTTM = 20, .pegTTM = 20 };
+	Stock V3{ .symbol = "V3", .peTTM = 30, .pegTTM = 30 };
+	Stock V4{ .symbol = "V4", .peTTM = 10, .pegTTM = 30 };
+	Stock V5{ .symbol = "V5", .peTTM = 30, .pegTTM = 10 };
+	Stock V6{ .symbol = "V6", .peTTM = 30 };
+	Stock V7{ .symbol = "V7" }; // nan stock
 	std::vector<Stock> valuationStocks{ V1, V2, V3 };
 	std::vector<Stock> asymmetricStocksVAL{ V4, V5 };
 	std::vector<Stock> valuationStocksWithNAN{V1, V2, V3, V4, V5, V6, V7};
