@@ -10,18 +10,18 @@ struct Stock
 	double price{};
 
 	// Growth 
-	double revenueGrowth3Y{};
-	double epsGrowth3Y{};
+	double revenueGrowth3Y{kMissing};
+	double epsGrowth3Y{kMissing};
 
 	// Profitability 
-	double grossMarginTTM{};
-	double operatingMarginTTM{};
-	double roeTTM{};
-	double roicTTM{};
+	double grossMarginTTM{kMissing};
+	double operatingMarginTTM{ kMissing };
+	double roeTTM{ kMissing };
+	double roicTTM{ kMissing };
 
 	// Valuation 
-	double peTTM{};
-	double pegTTM{};
+	double peTTM{ kMissing };
+	double pegTTM{ kMissing };
 };
 
 struct StockScore

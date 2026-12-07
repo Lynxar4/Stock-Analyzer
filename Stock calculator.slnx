@@ -4,4 +4,5 @@
     <Platform Name="x86" />
   </Configurations>
   <Project Path="Stock calculator.vcxproj" Id="314a6de4-d245-4144-9586-3b47cea4c324" />
+  <Project Path="tests/tests.vcxproj" Id="0eb89078-56b7-44ab-a0af-6c21c195d221" />
 </Solution>
