@@ -13,6 +13,9 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
+    <Filter Include="backtest">
+      <UniqueIdentifier>{0a519a5e-be40-4cfb-a161-1ca36d324c15}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -27,6 +30,18 @@
     <ClCompile Include="watchlist.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="backtest\backtest.cpp">
+      <Filter>backtest</Filter>
+    </ClCompile>
+    <ClCompile Include="backtest\portfolio.cpp">
+      <Filter>backtest</Filter>
+    </ClCompile>
+    <ClCompile Include="backtest\price.cpp">
+      <Filter>backtest</Filter>
+    </ClCompile>
+    <ClCompile Include="backtest\strategy.cpp">
+      <Filter>backtest</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stock.h">
@@ -40,6 +55,18 @@
     </ClInclude>
     <ClInclude Include="watchlist.h">
       <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="backtest\backtest.h">
+      <Filter>backtest</Filter>
+    </ClInclude>
+    <ClInclude Include="backtest\portfolio.h">
+      <Filter>backtest</Filter>
+    </ClInclude>
+    <ClInclude Include="backtest\price.h">
+      <Filter>backtest</Filter>
+    </ClInclude>
+    <ClInclude Include="backtest\strategy.h">
+      <Filter>backtest</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

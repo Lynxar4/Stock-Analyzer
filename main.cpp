@@ -9,6 +9,7 @@
 #include <fstream>
 #include <filesystem>
 #include "watchlist.h"
+#include "backtest/backtest.h"
 
 constexpr bool debug{ false };
 
@@ -168,6 +169,7 @@ int main()
 	std::cout << "Welcome to stock analyzer, do you want to input stocks manually or insert a file?\n";
 	std::cout << "1: Type manually\n";
 	std::cout << "2: Insert a file\n";
+	std::cout << "3: Run the backtester\n";
 	int choice{getValidChoice()};
 	switch (choice)
 	{
@@ -176,6 +178,9 @@ int main()
 		break;
 	case 2:  
 		insertStocksFromFile(watchlist, *apiKey);
+		break;
+	case 3:
+		backtest::runBacktester();
 		break;
 	default:
 		std::cout << "That was not a valid choice.\n";
