@@ -1,4 +1,5 @@
 #include "scoring.h"
+#include "portfolio.h"
 #include <iostream>
 #include <vector>
 #include <cmath>

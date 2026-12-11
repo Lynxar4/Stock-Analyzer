@@ -21,12 +21,18 @@
     <ClCompile Include="..\scoring.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\backtest\portfolio.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\stock.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\scoring.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\backtest\portfolio.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

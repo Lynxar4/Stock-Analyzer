@@ -171,6 +171,7 @@ int main()
 	std::cout << "2: Insert a file\n";
 	std::cout << "3: Run the backtester\n";
 	int choice{getValidChoice()};
+
 	switch (choice)
 	{
 	case 1:
@@ -181,7 +182,7 @@ int main()
 		break;
 	case 3:
 		backtest::runBacktester();
-		break;
+		return 0;
 	default:
 		std::cout << "That was not a valid choice.\n";
 		return 1;
