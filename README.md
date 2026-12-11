@@ -6,7 +6,7 @@ Built in visual studio with C++ and requires C++ 20 minimum to run. Requires a F
 Open the Stock calculator.slnx file in Visual Studio and build.
 
 ## How to use
-Stocks can be inputted manually or in a txt file in the project folder with stock symbols separated by spaces. Type the file name without .txt when prompted. For the backtester, a CSV file is expected in the backtest folder and isn't included in this repo. The format of the file should have date and closing price for the first 2 fields (format of Nasdaq's historical data). Similarly, type the file name without .csv when prompted.
+Stocks can be inputted manually or in a txt file in the project folder with stock symbols separated by spaces. For the backtester, a CSV file is expected in the backtest folder and isn't included in this repo. The format of the file should have date and closing price for the first 2 fields (format of Nasdaq's historical data). 
 
 ## Limits and future additions
 - A fourth option to estimate the price of a stock
