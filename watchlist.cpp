@@ -71,7 +71,7 @@ std::vector<StockScore> Watchlist::getRanking() const
 	);
 
 	std::sort(scores.begin(), it,
-		[](const StockScore& a, const StockScore& b)
+		  [](const StockScore& a, const StockScore& b)
 		{
 			return a.finalScore > b.finalScore;
 		});

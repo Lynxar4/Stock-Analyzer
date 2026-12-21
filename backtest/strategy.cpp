@@ -1,6 +1,6 @@
 #include "strategy.h"
 
-Decision BuyAndHold::decide(const std::vector<Price>& prices) 
+Decision BuyAndHold::decide(const std::vector<Price>& prices) const
 {
 	if (prices.size() == 1)
 	{
@@ -9,30 +9,27 @@ Decision BuyAndHold::decide(const std::vector<Price>& prices)
 	return Decision::hold;
 }
 
-Decision MovingAverageCrossover::decide(const std::vector<Price>& prices)
+Decision MovingAverageCrossover::decide(const std::vector<Price>& prices) const
 {
-	constexpr int shortLimit{20};
-	constexpr int longLimit{50};
-
-	if (prices.size() < longLimit)
+	if (prices.size() < m_longPeriod)
 	{
 		return Decision::hold;
 	}
 
 	double shortSum{};
-	for (std::size_t i{ prices.size() - shortLimit}; i < prices.size(); ++i)
+	for (std::size_t i{ prices.size() - m_shortPeriod}; i < prices.size(); ++i)
 	{
 		shortSum += prices[i].closingPrice;
 	}
 
 	double longSum{};
-	for (std::size_t i{ prices.size() - longLimit }; i < prices.size(); ++i)
+	for (std::size_t i{ prices.size() - m_longPeriod }; i < prices.size(); ++i)
 	{
 		longSum += prices[i].closingPrice;
 	}
 
-	double shortAverage{ shortSum / shortLimit };
-	double longAverage{ longSum / longLimit };
+	double shortAverage{ shortSum / m_shortPeriod };
+	double longAverage{ longSum / m_longPeriod };
 
 	if (shortAverage > longAverage)
 	{

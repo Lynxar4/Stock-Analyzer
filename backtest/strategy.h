@@ -3,6 +3,7 @@
 #include <vector>
 #include <string>
 #include <string_view>
+#include <cassert>
 
 enum class Decision
 {
@@ -19,7 +20,7 @@ public:
 		: m_strategyName{ name }
 	{}
 
-	virtual Decision decide(const std::vector<Price>& prices) = 0;
+	virtual Decision decide(const std::vector<Price>& prices) const = 0;
 	
 	virtual ~Strategy() = default;
 
@@ -36,15 +37,21 @@ public:
 		: Strategy("buy and hold")
 	{}
 
-	Decision decide(const std::vector<Price>& prices) override;
+	Decision decide(const std::vector<Price>& prices) const override;
 };
 
 class MovingAverageCrossover : public Strategy
 {
 public:
-	MovingAverageCrossover()
-		: Strategy("moving average crossover")
-	{}
+	MovingAverageCrossover(int shortPeriod = 20, int longPeriod = 50)
+		: Strategy("moving average crossover " + std::to_string(shortPeriod) + "/" + std::to_string(longPeriod)), m_shortPeriod{ shortPeriod }, m_longPeriod{ longPeriod }
+	{
+		assert(shortPeriod < longPeriod);
+	}
 
-	Decision decide(const std::vector<Price>& prices) override;
+	Decision decide(const std::vector<Price>& prices) const override;
+
+private:
+	int m_shortPeriod{};
+	int m_longPeriod{};
 };
