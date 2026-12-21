@@ -158,6 +158,7 @@
     <ClInclude Include="backtest\portfolio.h" />
     <ClInclude Include="backtest\price.h" />
     <ClInclude Include="backtest\strategy.h" />
+    <ClInclude Include="config.h" />
     <ClInclude Include="finnhub.h" />
     <ClInclude Include="scoring.h" />
     <ClInclude Include="stock.h" />

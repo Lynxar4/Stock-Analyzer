@@ -1,6 +1,7 @@
 #define CPPHTTPLIB_OPENSSL_SUPPORT
 
 #include "finnhub.h"
+#include "config.h"
 #include <nlohmann/json.hpp>
 #include <iostream>
 #include <stdexcept>
@@ -17,7 +18,7 @@ namespace
 		auto it{ metric.find(key) };
 		if (it == metric.end() || !it->is_number())
 		{
-			return kMissing;
+			return config::kMissing;
 		}
 		return it->get<double>();
 	}
@@ -90,7 +91,7 @@ namespace
 		}
 		catch (const json::exception&)
 		{
-			return kMissing;
+			return config::kMissing;
 		}
 	}
 
@@ -98,7 +99,7 @@ namespace
 	{
 		if (ratio <= 0)
 		{
-			return kMissing;
+			return config::kMissing;
 		}
 		return ratio;
 	}

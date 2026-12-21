@@ -1,4 +1,5 @@
 #include "scoring.h"
+#include "config.h"
 #include <cmath>
 #include <vector>
 
@@ -54,7 +55,7 @@ namespace
 
 		if (counter == 0)
 		{
-			return kMissing;
+			return config::kMissing;
 		}
 
 		return (beaten / counter * 100);
@@ -75,7 +76,7 @@ namespace
 		}
 		if (count < minimumValue)
 		{
-			return kMissing;
+			return config::kMissing;
 		}
 		return sum / count;
 	}
@@ -96,7 +97,7 @@ namespace
 
 		if (count == 0)
 		{
-			return kMissing;
+			return config::kMissing;
 		}
 
 		return total / count;
@@ -119,7 +120,7 @@ namespace
 		}
 		if (count == 0)
 		{
-			return kMissing;
+			return config::kMissing;
 		}
 		double variance{ total / count };
 		return std::sqrt(variance);
@@ -129,7 +130,7 @@ namespace
 	{
 		if (standardDeviation < 1e-9 || std::isnan(standardDeviation) || std::isnan(stock.*metric))
 		{
-			return kMissing;
+			return config::kMissing;
 		}
 		return (stock.*metric - mean) / standardDeviation;
 	}
@@ -172,7 +173,7 @@ namespace scoring
 	{
 		if (std::isnan(gScore) || std::isnan(pScore) || std::isnan(vScore))
 		{
-			return kMissing;
+			return config::kMissing;
 		}
 		return gScore * growthWeight + pScore * profitabilityWeight + vScore * valuationWeight;
 	}
@@ -204,7 +205,7 @@ namespace scoring
 	{
 		if (std::isnan(zGrowthAverage) || std::isnan(zProfitabilityAverage) || std::isnan(zValuationAverage))
 		{
-			return kMissing;
+			return config::kMissing;
 		}
 		return zGrowthAverage * growthWeight + zProfitabilityAverage * profitabilityWeight + zValuationAverage * valuationWeight;
 	}

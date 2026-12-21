@@ -10,8 +10,7 @@
 #include <filesystem>
 #include "watchlist.h"
 #include "backtest/backtest.h"
-
-constexpr bool debug{ false };
+#include "config.h"
 
 void printStock(const Stock& s) 
 {
@@ -68,7 +67,7 @@ void printScores(const std::vector<StockScore>& scores)
 {
 	for (const auto& e : scores)
 	{
-		if (debug)
+		if (config::debug)
 		{
 			std::cout << e.symbol << " Growth Score: ";
 			printMetric(e.gScore);

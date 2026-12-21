@@ -7,6 +7,7 @@
 #include <optional>
 #include <vector>
 #include <string>
+#include <filesystem>
 
 namespace price
 {
@@ -16,6 +17,7 @@ namespace price
 		if (!file)
 		{
 			std::cerr << "The file " << fileName << " could not be read.\n";
+			std::cerr << "Full path: " << std::filesystem::absolute(fileName).string() << '\n';
 			return std::nullopt;
 		}
 

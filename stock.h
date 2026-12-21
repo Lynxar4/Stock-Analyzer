@@ -1,8 +1,6 @@
 #pragma once
+#include "config.h"
 #include <string>
-#include <limits>
-
-constexpr double kMissing{ std::numeric_limits<double>::quiet_NaN() };
 
 struct Stock
 {
@@ -10,18 +8,18 @@ struct Stock
 	double price{};
 
 	// Growth 
-	double revenueGrowth3Y{kMissing};
-	double epsGrowth3Y{kMissing};
+	double revenueGrowth3Y{config::kMissing};
+	double epsGrowth3Y{config::kMissing};
 
 	// Profitability 
-	double grossMarginTTM{kMissing};
-	double operatingMarginTTM{ kMissing };
-	double roeTTM{ kMissing };
-	double roicTTM{ kMissing };
+	double grossMarginTTM{config::kMissing};
+	double operatingMarginTTM{ config::kMissing };
+	double roeTTM{ config::kMissing };
+	double roicTTM{ config::kMissing };
 
 	// Valuation 
-	double peTTM{ kMissing };
-	double pegTTM{ kMissing };
+	double peTTM{ config::kMissing };
+	double pegTTM{ config::kMissing };
 };
 
 struct StockScore
