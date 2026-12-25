@@ -2,11 +2,7 @@
 
 Decision BuyAndHold::decide(const std::vector<Price>& prices) const
 {
-	if (prices.size() == 1)
-	{
-		return Decision::buy;
-	}
-	return Decision::hold;
+	return Decision::buy;
 }
 
 Decision MovingAverageCrossover::decide(const std::vector<Price>& prices) const

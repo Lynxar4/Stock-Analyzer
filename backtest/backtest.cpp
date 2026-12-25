@@ -117,7 +117,7 @@ namespace
 		return static_cast<double>(results.winningTrades) / results.completedTrades * 100;
 	}
 
-	BacktestResult runStrategy(const Strategy& strategy, const std::string& data, const std::vector<Price>& prices)
+	BacktestResult runStrategy(const Strategy& strategy, const std::string& data, const std::vector<Price>& prices, std::size_t start, std::size_t end)
 	{
 		Portfolio portfolio{};
 		Decision decision{};
@@ -127,7 +127,7 @@ namespace
 		int completedTrades{};
 
 		dailyValues.push_back(portfolio.getBalance()); // Portfolio starts with $1000 for index 0
-		for (std::size_t i{ 0 }; i < prices.size(); ++i)
+		for (std::size_t i{ start }; i < end; ++i)
 		{
 			std::vector<Price> seen(prices.begin(), prices.begin() + i + 1);
 			decision = strategy.decide(seen);
@@ -185,7 +185,7 @@ namespace
 	}
 
 	// splits the training data and test data
-	std::optional<std::pair<std::vector<Price>, std::vector<Price>>> splitData(const std::vector<Price>& prices, double percentage)
+	std::optional<std::size_t> getSplitIndex(const std::vector<Price>& prices, double percentage)
 	{
 		if (percentage < 0 || percentage > 100)
 		{
@@ -193,23 +193,35 @@ namespace
 			return std::nullopt;
 		}
 
-		std::size_t splittingIndex{static_cast<std::size_t>(percentage / 100 * prices.size())};
-		std::vector<Price> trainingData{ prices.begin(), prices.begin() + splittingIndex };
-		std::vector<Price> testData{ prices.begin() + splittingIndex, prices.end() };
-		std::pair<std::vector<Price>, std::vector<Price>> pair{ trainingData, testData };
-		return pair;
+		return static_cast<std::size_t>(percentage / 100 * prices.size());
 	}
 
-	void testMovingAverages(const std::vector<Price>& prices)
+	std::pair<int, int> testMovingAverages(const std::vector<Price>& prices, std::size_t splitIndex)
 	{
-		BacktestResult test520{ runStrategy(MovingAverageCrossover{5, 20}, "training", prices) };
-		BacktestResult test921{ runStrategy(MovingAverageCrossover{9, 21}, "training", prices) };
-		BacktestResult test1226{ runStrategy(MovingAverageCrossover{12, 26}, "training", prices) };
-		BacktestResult test1349{ runStrategy(MovingAverageCrossover{13, 49}, "training", prices) };
-		BacktestResult test2050{ runStrategy(MovingAverageCrossover{}, "training", prices) };
-		BacktestResult test50200{ runStrategy(MovingAverageCrossover{50, 200}, "training", prices) };
+		std::vector<BacktestResult> results{};
+		int bestShortPeriod{ 0 };
+		int bestLongPeriod{ 0 };
+		double bestRatio{-100};
+		for (int i{ 5 }; i < 50; i += 5)
+		{
+			for (int j{ 15 }; j < 200; j += 10)
+			{
+				if (i >= j)
+					continue;
 
-		std::vector<BacktestResult> results{ std::move(test520), std::move(test921), std::move(test1226), std::move(test1349), std::move(test2050), std::move(test50200)};
+				BacktestResult result{ runStrategy(MovingAverageCrossover{ i, j }, "training", prices, 0, splitIndex) };
+				results.emplace_back(std::move(result));
+				if (result.sharpeRatio > bestRatio)
+				{
+					bestRatio = result.sharpeRatio;
+					bestShortPeriod = i;
+					bestLongPeriod = j;
+				}
+			}
+		}
+
+		// This code is for printing the top 10 ratios
+		if (config::debug) std::cerr << "Results vector size: " << results.size() << '\n';
 
 		auto it = std::partition(results.begin(), results.end(),
 			[](const BacktestResult& result)
@@ -222,20 +234,23 @@ namespace
 			return a.sharpeRatio > b.sharpeRatio;
 			});
 
-		for (const auto& r : results)
+		for (int i{ 0 }; i < 10; ++i)
 		{
-			std::cout << r.strategyName << " Sharpe ratio: " << r.sharpeRatio << '\n';
+			std::cout << results[i].strategyName << " Sharpe ratio: " << results[i].sharpeRatio << '\n';
 		}
+
 		std::cout << '\n';
+
+		return { bestShortPeriod, bestLongPeriod };
 	}
 
-	void testOnTestData(const std::vector<Price>& prices, std::string_view stockName)
+	void testOnTestData(const std::vector<Price>& prices, std::string_view stockName, std::size_t splitIndex, int bestShortPeriod, int bestLongPeriod)
 	{
-		BacktestResult test50200{ runStrategy(MovingAverageCrossover{50, 200}, "test", prices) };
-		BacktestResult test2050{ runStrategy(MovingAverageCrossover{}, "test", prices) };
-		BacktestResult testBuyAndHold{ runStrategy(BuyAndHold{}, "test", prices) };
+		BacktestResult bestMovingAVG{ runStrategy(MovingAverageCrossover{bestShortPeriod, bestLongPeriod}, "test", prices, splitIndex, prices.size()) }; 
+		BacktestResult test2050{ runStrategy(MovingAverageCrossover{}, "test", prices, splitIndex, prices.size()) };
+		BacktestResult testBuyAndHold{ runStrategy(BuyAndHold{}, "test", prices, splitIndex, prices.size()) };
 
-		printResults(test50200, stockName);
+		printResults(bestMovingAVG, stockName);
 		printResults(test2050, stockName);
 		printResults(testBuyAndHold, stockName);
 	}
@@ -249,46 +264,40 @@ namespace backtest
 		std::cout << "Enter the file name: ";
 		std::string fileName{};
 		std::getline(std::cin >> std::ws, fileName);
-		std::optional<std::vector<Price>> dailyPrices{price::loadPrices(backTestFolder + fileName + ".csv")};
-		if (!dailyPrices)
+		std::optional<std::vector<Price>> priceHistory{price::loadPrices(backTestFolder + fileName + ".csv")};
+		if (!priceHistory)
 		{
 			return;
 		}
-		const std::vector<Price>& prices{ *dailyPrices };
-		auto pair{ splitData(prices, 80) };
-		if (!pair)
+		const std::vector<Price>& prices{ *priceHistory };
+		std::optional<std::size_t> splitIndex{ getSplitIndex(prices, config::trainingPercent) };
+		if (!splitIndex)
 		{
 			return;
 		}
-		auto& [trainingData, testData] {*pair}; // structured binding, unpacks pair into 2 vectors
 
-		if (config::debug)
-		{
-			std::cout << "Total size: " << prices.size() << '\n';
-			std::cout << "Training data size: " << trainingData.size() << '\n';
-			std::cout << "Test data size: " << testData.size() << "\n\n";
-		}
+		std::cout << "\nInitial portfolio value: $1000\n\n";
 
 		// Strategies
 		BuyAndHold buyAndHold{};
 		MovingAverageCrossover movingAverageCrossover{};
 
-		BacktestResult buyAndHoldTraining{ runStrategy(buyAndHold, "training", trainingData)};
-		BacktestResult buyAndHoldTest{ runStrategy(buyAndHold, "test", testData) };
+		BacktestResult buyAndHoldTraining{ runStrategy(buyAndHold, "training", prices, 0, *splitIndex)};
+		BacktestResult buyAndHoldTest{ runStrategy(buyAndHold, "test", prices, *splitIndex, prices.size()) };
 
-		BacktestResult movingAverageCrossoverTraining{ runStrategy(movingAverageCrossover, "training", trainingData) };
-		BacktestResult movingAverageCrossoverTest{ runStrategy(movingAverageCrossover, "test", testData) };
+		BacktestResult movingAverageCrossoverTraining{ runStrategy(movingAverageCrossover, "training", prices, 0, *splitIndex) };
+		BacktestResult movingAverageCrossoverTest{ runStrategy(movingAverageCrossover, "test", prices, *splitIndex, prices.size()) };
 
 		std::string stockName = fileName;
 		std::ranges::transform(stockName, stockName.begin(),
 			[](unsigned char c) { return std::toupper(c); });
 
 		printResults(buyAndHoldTraining, stockName);
-		printResults(buyAndHoldTest, stockName);
 		printResults(movingAverageCrossoverTraining, stockName);
+		printResults(buyAndHoldTest, stockName);
 		printResults(movingAverageCrossoverTest, stockName);
-		testMovingAverages(trainingData);
-		testOnTestData(testData, stockName);
 
+		std::pair<int, int> bestMovingAverage{ testMovingAverages(prices, *splitIndex) };
+		testOnTestData(prices, stockName, *splitIndex, bestMovingAverage.first, bestMovingAverage.second);
 	}
 }
